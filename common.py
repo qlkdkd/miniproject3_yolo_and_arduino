@@ -1,0 +1,31 @@
+"""여러 스크립트가 같이 쓰는 경로와 클래스 이름."""
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent
+
+# 판정 클래스 (아두이노로 보내는 문자열과 같아야 한다)
+LABELS = ["A_ok", "A_ng", "B_ok", "B_ng", "C_ok", "C_ng"]
+
+# 학습 모델의 클래스 이름 → 아두이노 판정 라벨
+#   A = can(캔)  → D8 빨강     B = eraser(지우개) → D7 초록     C = pen(펜) → D5 파랑
+#   _ok = 정상(켜짐)            _ng = 불량(깜빡임)
+# 모델을 바꾸면 여기만 수정하면 된다. (모델 클래스가 이미 A_ok 형식이면 그대로 쓰인다)
+CLASS_MAP = {
+    "can_ok": "A_ok",
+    "can_ng": "A_ng",
+    "eraser_ok": "B_ok",
+    "eraser_ng": "B_ng",
+    "pen_ok": "C_ok",
+    "pen_ng": "C_ng",
+}
+
+RAW_DIR = PROJECT_DIR / "datas" / "raw"      # collect_images.py 로 찍은 원본 (클래스별 폴더)
+SPLIT_DIR = PROJECT_DIR / "datas" / "split"  # train/val/test 로 나눈 학습용 데이터
+RUNS_DIR = PROJECT_DIR / "runs"              # 학습 기록
+MODEL_DIR = PROJECT_DIR / "models"
+
+BASE_MODEL = MODEL_DIR / "yolo26n-cls.pt"    # 사전학습 모델 (학습 시작점)
+MODEL_PATH = MODEL_DIR / "best.pt"           # 학습 완료 모델 (vision_inspector.py 가 사용)
+
+IMG_SIZE = 224
+IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
