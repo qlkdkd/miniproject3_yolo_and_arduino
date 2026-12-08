@@ -1,0 +1,51 @@
+# 펌웨어 + 회로 자동 점검 (카메라·파이썬 없이)
+#   pio run
+#   wokwi-cli --scenario test/scenario.yaml --timeout 20000
+# 센서 거리 슬라이더를 움직이고, 노트북이 보낼 판정 문자열을 대신 보내 LED 핀을 확인한다.
+name: E18-D80NK + LED 판정 표시
+version: 1
+author: mini project 3
+
+steps:
+  # 부팅: 물체 없음 → D3(대기 LED) 켜짐
+  - wait-serial: 'CLEAR'
+  - expect-pin: { part-id: uno, pin: '3', value: 1 }
+  - expect-pin: { part-id: uno, pin: '4', value: 0 }
+
+  # 물체 접근 (Distance 10cm ≤ Threshold 20cm) → DETECTED, D3 꺼짐
+  - set-control: { part-id: chip1, control: distance, value: 10 }
+  - wait-serial: 'DETECTED'
+  - expect-pin: { part-id: uno, pin: '3', value: 0 }
+
+  # A_ok → D4 켜짐
+  - write-serial: "A_ok\n"
+  - wait-serial: 'ACK A_ok'
+  - expect-pin: { part-id: uno, pin: '4', value: 1 }
+
+  # B_ok → D6 켜짐, D4 꺼짐
+  - write-serial: "B_ok\n"
+  - wait-serial: 'ACK B_ok'
+  - expect-pin: { part-id: uno, pin: '6', value: 1 }
+  - expect-pin: { part-id: uno, pin: '4', value: 0 }
+
+  # C_ng → D5 깜빡임 (켜짐 → 250ms 후 꺼짐)
+  - write-serial: "C_ng\n"
+  - wait-serial: 'ACK C_ng'
+  - expect-pin: { part-id: uno, pin: '5', value: 1 }
+  - delay: 300ms
+  - expect-pin: { part-id: uno, pin: '5', value: 0 }
+
+  # 잘못된 값 → ERR
+  - write-serial: "X_ok\n"
+  - wait-serial: 'ERR X_ok'
+
+  # 물체 빠짐 → 0.5초 뒤 CLEAR, 결과 LED 꺼지고 D3 켜짐
+  - set-control: { part-id: chip1, control: distance, value: 50 }
+  - wait-serial: 'CLEAR'
+  - expect-pin: { part-id: uno, pin: '3', value: 1 }
+  - expect-pin: { part-id: uno, pin: '5', value: 0 }
+  - expect-pin: { part-id: uno, pin: '6', value: 0 }
+
+  # 물체 없을 때 온 결과는 무시
+  - write-serial: "A_ok\n"
+  - wait-serial: 'ERR no object A_ok'

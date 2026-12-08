@@ -15,14 +15,8 @@ import time
 
 import cv2
 
-from common import MODEL_PATH, PROJECT_DIR
+from common import IDLE_LED, LED_TEXT, MODEL_PATH, PROJECT_DIR
 from vision_inspector import DETECT_CONF, NG_WEIGHT, decide, frame_scores, load_model
-
-LED_TEXT = {
-    "A_ok": "D8 RED ON",    "A_ng": "D8 RED BLINK",
-    "B_ok": "D7 GREEN ON",  "B_ng": "D7 GREEN BLINK",
-    "C_ok": "D5 BLUE ON",   "C_ng": "D5 BLUE BLINK",
-}
 
 
 def main():
@@ -69,7 +63,7 @@ def main():
                      f"ok {scores[g + '_ok']:.2f} / ng {scores[g + '_ng']:.2f}")
             line2 = "" if obj >= conf else "(UNSURE)"
         else:
-            line1, line2 = "nothing found -> D11", ""
+            line1, line2 = f"nothing found -> {IDLE_LED}", ""
 
         now = time.time()
         fps = 0.9 * fps + 0.1 * (1.0 / max(now - t_prev, 1e-6))

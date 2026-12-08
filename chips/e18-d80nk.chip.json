@@ -1,0 +1,23 @@
+{
+  "name": "E18-D80NK",
+  "author": "Custom",
+  "pins": ["VCC", "GND", "OUT"],
+  "controls": [
+    {
+      "id": "distance",
+      "label": "Distance (cm)",
+      "type": "range",
+      "min": 3,
+      "max": 80,
+      "step": 1
+    },
+    {
+      "id": "threshold",
+      "label": "Potentiometer Threshold (cm)",
+      "type": "range",
+      "min": 3,
+      "max": 80,
+      "step": 1
+    }
+  ]
+}

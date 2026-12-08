@@ -1,0 +1,14 @@
+[wokwi]
+version = 1
+# pio run 으로 빌드한 펌웨어 (진단 펌웨어를 돌릴 때는 uno → pinscan / ledcheck 로 바꾼다)
+firmware = '.pio/build/uno/firmware.hex'
+elf = '.pio/build/uno/firmware.elf'
+
+# 시뮬레이터의 시리얼(UNO Serial)을 노트북 프로그램에 노출한다.
+# 파이썬에서는 포트 대신 rfc2217://localhost:4000 으로 연다 (common.py 의 SERIAL_PORT).
+rfc2217ServerPort = 4000
+
+# E18-D80NK 커스텀 칩 (chips/build_chip.ps1 로 .wasm 생성)
+[[chip]]
+name = 'e18-d80nk'
+binary = 'chips/e18-d80nk.chip.wasm'

@@ -2,9 +2,11 @@
 #include <Arduino.h>
 
 // ─────────────────────────────────────────────────────────────
-// E18-D80NK 물체 감지 + 노트북(카메라/학습모델) 판정 결과 표시
+// E18-D80NK 물체 감지 + 노트북(카메라/학습모델) 판정 결과 표시  [Wokwi 시뮬레이션 버전]
 //
-// 센서: 갈색 = 5V, 파랑 = GND, 검정(OUT) = D2  (감지 시 LOW)
+// 센서: 커스텀 칩 chip-e18-d80nk (chips/), VCC = 5V, GND = GND, OUT = D2  (감지 시 LOW)
+//       시뮬레이터에서 칩을 클릭해 Distance 슬라이더를 Threshold 이하로 내리면 "물체 감지"
+// 노트북 연결: wokwi.toml 의 RFC2217 서버(localhost:4000)로 시리얼이 노출된다
 //
 // 시리얼 프로토콜 (9600bps, 한 줄 단위 ASCII)
 //   아두이노 → 노트북 : "DETECTED"  물체가 들어옴 (카메라 판정 요청)
@@ -13,17 +15,18 @@
 //   아두이노 응답      : "ACK <결과>" / "ERR <받은값>"
 //
 // LED
-//   물체 없음 : D11 켜짐
-//   A_ok : D8(빨강) 켜짐    A_ng : D8 깜빡임
-//   B_ok : D7(초록) 켜짐    B_ng : D7 깜빡임
-//   C_ok : D5(파랑) 켜짐    C_ng : D5 깜빡임
+//   (diagram.json 회로 기준. 실물 버전의 D11/D8/D7/D5 → D3/D4/D6/D5)
+//   물체 없음 : D3 (led1, 빨강) 켜짐
+//   A_ok : D4(led2, 빨강) 켜짐    A_ng : D4 깜빡임
+//   B_ok : D6(led4, 초록) 켜짐    B_ng : D6 깜빡임
+//   C_ok : D5(led3, 파랑) 켜짐    C_ng : D5 깜빡임
 // ─────────────────────────────────────────────────────────────
 
 const int SENSOR_PIN = 2;
-const int LED_IDLE = 11;  // 물체 없음 표시
-const int LED_A = 8;      // 빨강
-const int LED_B = 7;      // 초록
-const int LED_C = 5;      // 파랑
+const int LED_IDLE = 3;  // 물체 없음 표시 (led1)
+const int LED_A = 4;     // 빨강 (led2)
+const int LED_B = 6;     // 초록 (led4)
+const int LED_C = 5;     // 파랑 (led3)
 
 const unsigned long DETECT_MS = 50;    // 감지 신호가 이 시간 유지되면 "물체 있음"
 const unsigned long RELEASE_MS = 500;  // 감지 신호가 이 시간 계속 없어야 "물체 없음"
@@ -143,7 +146,7 @@ void updateBlink() {
 void setup() {
   Serial.begin(9600);
 
-  pinMode(SENSOR_PIN, INPUT_PULLUP);  // 오픈 컬렉터 출력이므로 내부 풀업
+  pinMode(SENSOR_PIN, INPUT_PULLUP);  // 오픈 컬렉터 출력이므로 내부 풀업 (시뮬레이션 칩도 동일하게 동작)
   pinMode(LED_IDLE, OUTPUT);
   pinMode(LED_A, OUTPUT);
   pinMode(LED_B, OUTPUT);

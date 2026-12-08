@@ -1,19 +1,23 @@
 """
 노트북 측 검사 프로그램: 아두이노(E18-D80NK)가 물체를 감지하면 카메라로 촬영하고
 학습한 YOLO 모델로 물건과 정상/불량을 판정해 결과를 아두이노로 돌려보낸다.
-통신은 USB 시리얼(pyserial, 9600bps)만 사용한다.
+[Wokwi 버전] 아두이노는 VS Code 의 Wokwi 시뮬레이터에서 돌고, 시리얼은 RFC2217
+(rfc2217://localhost:4000, 9600bps)로 연결된다. 센서는 시뮬레이터의 칩 슬라이더로 조작한다.
 
   모델 클래스 → 판정 (common.py 의 CLASS_MAP)
-    can_ok    → A_ok  D8(빨강) 켜짐      can_ng    → A_ng  D8 깜빡임
-    eraser_ok → B_ok  D7(초록) 켜짐      eraser_ng → B_ng  D7 깜빡임
+    can_ok    → A_ok  D4(빨강) 켜짐      can_ng    → A_ng  D4 깜빡임
+    eraser_ok → B_ok  D6(초록) 켜짐      eraser_ng → B_ng  D6 깜빡임
     pen_ok    → C_ok  D5(파랑) 켜짐      pen_ng    → C_ng  D5 깜빡임
+    물체 없음 → D3 켜짐
 
   아두이노 → 노트북 : DETECTED / CLEAR / ACK ... / ERR ...
   노트북 → 아두이노 : A_ok, A_ng, B_ok, B_ng, C_ok, C_ng  (한 줄)
 
 설치:  pip install pyserial ultralytics opencv-python
-실행:  python vision_inspector.py              (기본: COM3, models/best.pt)
-       python vision_inspector.py --port COM4 --camera 0   (기본 카메라: 1)
+실행:  1) pio run 으로 빌드 → VS Code 에서 Wokwi: Start Simulator
+       2) python vision_inspector.py              (기본: rfc2217://localhost:4000, models/best.pt)
+          python vision_inspector.py --camera 0   (기본 카메라: 1)
+          python vision_inspector.py --port COM3  (실물 아두이노)
 카메라만 테스트(아두이노 없이):  python vision_inspector.py --no-serial
    → 미리보기 창에서 스페이스바를 누르면 판정
 
@@ -30,7 +34,7 @@ import numpy as np
 import serial
 from ultralytics import YOLO
 
-from common import CLASS_MAP, LABELS, MODEL_PATH, PROJECT_DIR
+from common import CLASS_MAP, IDLE_LED, LABELS, MODEL_PATH, PROJECT_DIR, SERIAL_PORT, open_serial
 
 RESULT_VIEW_SEC = 2.0  # 판정 결과 사진(박스 표시)을 미리보기에 보여 주는 시간
 DETECT_CONF = 0.05     # 모델 예측 최소 신뢰도. 낮게 둬야 약한 불량(ng) 박스도 점수에 들어온다
@@ -41,7 +45,8 @@ GROUPS = ["A", "B", "C"]
 
 def parse_args():
     p = argparse.ArgumentParser(description="E18-D80NK + 카메라 불량 검사")
-    p.add_argument("--port", default="COM3", help="아두이노 시리얼 포트")
+    p.add_argument("--port", default=SERIAL_PORT,
+                   help="시리얼 포트 (기본: Wokwi 시뮬레이터 rfc2217://localhost:4000, 실물은 COM3 등)")
     p.add_argument("--baud", type=int, default=9600)
     p.add_argument("--model", default=str(MODEL_PATH), help="YOLO 모델 경로")
     p.add_argument("--camera", type=int, default=1, help="카메라 번호")
@@ -182,13 +187,16 @@ def main():
         print("아두이노 없이 테스트: 스페이스바 = 판정, q = 종료")
     else:
         try:
-            ser = serial.Serial(args.port, args.baud, timeout=0)
-        except serial.SerialException as e:
+            ser = open_serial(args.port, args.baud, timeout=0)
+        except (serial.SerialException, OSError) as e:
             cap.release()
             sys.exit(f"{args.port} 를 열 수 없습니다: {e}\n"
-                     "다른 프로그램(시리얼 모니터, 업로드 등)이 포트를 쓰고 있는지 확인하세요.")
-        # 포트를 열면 UNO가 리셋되고, 부팅 직후 현재 상태(DETECTED/CLEAR)를 보낸다
+                     "Wokwi: VS Code 에서 시뮬레이터가 실행 중인지 확인하세요 (wokwi.toml 의 rfc2217ServerPort).\n"
+                     "실물: 다른 프로그램(시리얼 모니터, 업로드 등)이 포트를 쓰고 있는지 확인하세요.")
+        # 실물 UNO 는 포트를 열면 리셋된다. Wokwi 는 이미 실행 중이므로 이후 감지 이벤트부터 받는다
         time.sleep(2)
+        if args.port.startswith("rfc2217://"):
+            print("시뮬레이터에서 E18-D80NK 칩을 클릭해 Distance 를 Threshold 이하로 내리면 물체 감지")
         print(f"{args.port} @ {args.baud}bps 연결됨. 종료: 미리보기 창에서 q")
 
     rx = b""
@@ -212,7 +220,7 @@ def main():
                     status = "DETECTED - classifying"
                 elif line == "CLEAR":
                     pending_detect_at = None
-                    status = "NO OBJECT (D11)"
+                    status = f"NO OBJECT ({IDLE_LED})"
 
             # ── 감지 후 settle 시간이 지나면 판정 ──
             if pending_detect_at and time.time() - pending_detect_at >= args.settle:
