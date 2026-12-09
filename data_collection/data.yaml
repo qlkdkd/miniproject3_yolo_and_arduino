@@ -1,0 +1,11 @@
+names:
+  0: can_ok
+  1: can_ng
+  2: eraser_ok
+  3: eraser_ng
+  4: pen_ok
+  5: pen_ng
+nc: 6
+path: ./dataset_det
+train: images/train
+val: images/val

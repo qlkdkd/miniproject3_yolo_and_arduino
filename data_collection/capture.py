@@ -21,7 +21,7 @@ from pathlib import Path
 
 import cv2
 
-CLASSES = ["can_ok", "can_ng", "eraser_ok", "eraser_ng", "pen_ok", "pen_ng"]
+CLASSES = ["snack_ok", "snack_ng", "eraser_ok", "eraser_ng", "cup_ok", "cup_ng"]
 W, H = 640, 480
 
 
