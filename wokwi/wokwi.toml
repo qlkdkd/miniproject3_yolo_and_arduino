@@ -1,0 +1,10 @@
+# Wokwi 시뮬레이터 설정 (VS Code Wokwi 확장 / wokwi-cli 공용)
+# 펌웨어는 실물과 똑같은 src/main.cpp 를 PlatformIO 로 빌드한 결과를 그대로 쓴다.
+[wokwi]
+version = 1
+firmware = '../.pio/build/uno/firmware.hex'
+elf = '../.pio/build/uno/firmware.elf'
+
+# 시뮬레이션 중인 아두이노의 시리얼을 TCP 4000번으로 내보낸다.
+# 파이썬 쪽: py python\classifier.py --port rfc2217://localhost:4000
+rfc2217ServerPort = 4000
