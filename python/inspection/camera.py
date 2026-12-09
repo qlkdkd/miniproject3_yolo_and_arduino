@@ -17,7 +17,7 @@ import numpy as np
 
 from .config import FRAME_H, FRAME_W, GRAYSCALE
 
-IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp")
+IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp") # 분석할 파일 유형
 
 
 def to_training_shape(frame, w=FRAME_W, h=FRAME_H, gray=GRAYSCALE):

@@ -59,13 +59,17 @@ unsigned long detectTime = 0;
 char rxBuf[32];
 uint8_t rxLen = 0;
 
+
 void clearResultLeds() {
+  /*LED 상태 초기화*/
   for (uint8_t i = 0; i < LABEL_COUNT; i++) {
     digitalWrite(LABELS[i].pin, LOW);
   }
 }
 
+
 void showResult(const char *label) {
+  /*판정 결과가 들어오면 LED 작동*/  
   clearResultLeds();
   for (uint8_t i = 0; i < LABEL_COUNT; i++) {
     if (strcmp(label, LABELS[i].label) == 0) {
@@ -82,12 +86,16 @@ void showResult(const char *label) {
   Serial.println(F(")"));
 }
 
+
 void updatePresenceLeds() {
+  /*물체가 있는지 없는지에 따라 LED 키거나 끄기*/
   digitalWrite(PIN_LED_PRESENT, objectPresent ? HIGH : LOW);
   digitalWrite(PIN_LED_ABSENT,  objectPresent ? LOW  : HIGH);
 }
 
+
 void handleSensor() {
+  /*광센서가 감지되었을 경우에만 작동하도록 하는 함수*/
   bool rawPresent = (digitalRead(PIN_SENSOR) == LOW);  // NPN: 감지 시 LOW
   unsigned long now = millis();
 
@@ -100,6 +108,7 @@ void handleSensor() {
     return;
   }
 
+  // 광센서 상태 갱신
   objectPresent = rawPresent;
   updatePresenceLeds();
   clearResultLeds();
@@ -115,6 +124,7 @@ void handleSensor() {
 }
 
 void handleSerial() {
+  /*시리얼 통신상태 다루는 함수*/
   while (Serial.available()) {
     char c = Serial.read();
     if (c == '\r') continue;
@@ -139,6 +149,7 @@ void handleTimeout() {
 }
 
 void setup() {
+  /*핀 설정*/
   Serial.begin(9600);
 
   pinMode(PIN_SENSOR, INPUT_PULLUP);  // E18-D80NK 오픈컬렉터 출력용 풀업
@@ -161,6 +172,7 @@ void setup() {
 }
 
 void loop() {
+  /*루프*/
   handleSensor();
   handleSerial();
   handleTimeout();

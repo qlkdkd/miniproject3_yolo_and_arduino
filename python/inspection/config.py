@@ -8,8 +8,8 @@ import os
 
 # python/ 폴더 (이 파일의 한 단계 위)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL_DIR = os.path.join(BASE_DIR, "model")
-LOG_DIR = os.path.join(BASE_DIR, "logs")
+MODEL_DIR = os.path.join(BASE_DIR, "model") # 모델 경로
+LOG_DIR = os.path.join(BASE_DIR, "logs") # 기록 경로
 
 # 번호 = data.yaml names 순서 (0=A_ok 1=A_ng 2=B_ok 3=B_ng 4=C_ok 5=C_ng)
 #   A = cup(컵)   B = eraser(지우개)   C = snack(과자)
